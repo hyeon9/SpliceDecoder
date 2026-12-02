@@ -2,9 +2,11 @@
 
 yml=pkg.yml
 source "$(conda info --base)/etc/profile.d/conda.sh"
-conda config --add channels conda-forge
-conda config --add channels bioconda
-conda install -n base -c conda-forge mamba
+conda config --set channel_priority strict
+if ! command -v mamba &> /dev/null; then
+        conda install -n base -c conda-forge mamba -y
+fi
+
 mamba env create --name splice-decoder -f ${yml}
 conda activate splice-decoder
 unzip toy_data.zip
