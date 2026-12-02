@@ -1,7 +1,7 @@
 name: splice-decoder
 channels:
-  - bioconda
   - conda-forge
+  - bioconda
 dependencies:
   - bedtools
   - python=3.9
@@ -9,6 +9,8 @@ dependencies:
   - samtools
   - biopython
   - pysam
+  - unzip
+  - wget
   - pybedtools
   - stringtie
   - parallel
