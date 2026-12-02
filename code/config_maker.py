@@ -47,7 +47,7 @@ config['FDR'] = float(fdr_input) if fdr_input else 0.05
 psi_input = questionary.text("Enter a |dPSI| cut off for your rMATS (float [0-1], default 0.1)").ask()
 config['PSI'] = float(psi_input) if psi_input else 0.1
 njobs_input = questionary.text("Enter a number of cpu in splice-decoder job (int [5-?], default 5").ask()
-config['njobs'] = float(njobs_input) if psi_input else 5
+config['njobs'] = float(njobs_input) if njobs_input else 5
 
 ## Specify 3rd party tool path
 config['conda'] = sys.argv[1]
