@@ -1,4 +1,4 @@
-name: Test install & toy run
+name: Test install
 
 # on: [push, pull_request]
 on: workflow_dispatch
