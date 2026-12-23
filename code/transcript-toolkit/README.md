@@ -1,4 +1,4 @@
-# Running SpliceDecoder
+# Running SpliceDecoder Transcript-toolkit
 
 Transcript-toolkit automatically be installed with Splice-decoder
 
