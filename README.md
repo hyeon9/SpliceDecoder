@@ -62,7 +62,7 @@ Once the `Your_toy.config` is created successfully, you can perform the test run
 
 Once the test run is completed successfully, [you will see the following output files](#outputs) (except for the Effect_score.tsv)
 
-## Running with Your Own Data
+## Running with your own data
 
 **For Apptainer users:**
 
