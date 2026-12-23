@@ -34,6 +34,7 @@ Install SpliceDecoder by using the install script
   
       cd ./SpliceDecoder && bash install.sh
 
+<br>
 
 # Running SpliceDecoder
 
