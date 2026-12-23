@@ -23,6 +23,7 @@ You can get some helps using `bash Run_Toolkit.sh -h`
 
     bash Run_Toolkit.sh Annotation ${Your.config}
 
+<br>
 
 ## Configuration File Guide
 
@@ -193,6 +194,8 @@ A generated configuration file may look like this:
 
 The paths above are examples. Replace them with the corresponding paths on your system.
 
+<br>
+
 ## Descriptions for Outputs
 *Example of important values of `Main_output.txt`*
 
@@ -217,6 +220,7 @@ The paths above are examples. Replace them with the corresponding paths on your 
 - `Length_of_simulated_tx_domain`: Total domain length of Sim TX
 - `Length_of_referece_tx_domain`: Total domain length of Ref TX
 
+<br>
 
 ## Visualize your DS simulation
 * Based on your Main_output file, you can pick ceratin comparison to visualize it using this code
