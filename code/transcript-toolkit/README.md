@@ -1,6 +1,7 @@
 # Running SpliceDecoder
 
 Transcript-toolkit automatically be installed with Splice-decoder
+
 You can get some helps using `bash Run_Toolkit.sh -h`
 
       Usage:
@@ -18,10 +19,25 @@ You can get some helps using `bash Run_Toolkit.sh -h`
 **For Apptainer users:**
 
     apptainer exec splicedecoder_env.sif bash Run_Toolkit.sh Annotation ${Your.config}
+    apptainer exec splicedecoder_env.sif bash Run_Toolkit.sh Comparison ${Your.config} ${Comp_tareget.tsv}
 
 **For Conda users:**
 
     bash Run_Toolkit.sh Annotation ${Your.config}
+    bash Run_Toolkit.sh Comparison ${Your.config} ${Comp_tareget.tsv}
+
+`Comp_target.tsv` contains pairs of transcript IDs to be compared, with one transcript pair per row. 
+
+It should be tab-separated and doesn't require a header. 
+
+The order of transcript IDs within each pair does not matter.
+
+For example:
+
+| ENST00000325425.12 | ENST00000338555.6 |
+|---|---|
+| ENST00000456328.2 | ENST00000619216.1 |
+
 
 <br>
 
@@ -165,19 +181,21 @@ The paths above are examples. Replace them with the corresponding paths on your 
 <br>
 
 ## Descriptions for Outputs
-*Example of important values of `GTF_annotation.txt`*
+### 1. GTF_annotation.txt
 
 ### Key Metrics
+
 | Metric | Description |
 | --- | --- |
-| Domain | 
-| length (bp) | 
-| prob_NMD | 
-| transcript_id | 
-| AUG | 
-| Stop | 
-| Gene | 
+| Domain | Name of the assigned protein domain |
+| length (bp) | Length of the assigned domain in base pairs |
+| prob_NMD | Whether the transcript is predicted to undergo nonsense-mediated decay (NMD) `yes` or `no` |
+| transcript_id | Transcript ID |
+| AUG | Position of the start codon (AUG) relative to the transcript |
+| Stop | Position of the stop codon relative to the transcript |
+| Gene | Gene symbol associated with the transcript |
 
+### 2. Main_output.txt
 - **`Comparison`**: Canonical vs Query transcript ID
 - **`Reference_transcript`**: Canonical transcript ID
 - **`Query_transcript`**: Query transcript ID
@@ -196,6 +214,8 @@ The paths above are examples. Replace them with the corresponding paths on your 
 - `Length_of_simulated_tx_domain`: Total domain length of Sim TX
 - `Length_of_referece_tx_domain`: Total domain length of Ref TX
 
+### 3. Domain_integrity_indi.txt
+### 4. NMD_check.txt
 <br>
 
 ## Visualize your DS simulation
