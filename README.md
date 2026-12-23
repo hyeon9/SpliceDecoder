@@ -21,7 +21,7 @@
 
 # Installation
 ## Start with Apptainer
-SpliceDecoder SIF can be downloaded from https://github.com/hyeon9/SpliceDecoder/Release/
+SpliceDecoder SIF can be downloaded from [https://github.com/hyeon9/SpliceDecoder/Release/](https://github.com/hyeon9/SpliceDecoder/releases/download/untagged-101c0334b335241abac9/splicedecoder_env.sif)
 
       wget https://github.com/hyeon9/SpliceDecoder/releases/download/untagged-101c0334b335241abac9/splicedecoder_env.sif
   
