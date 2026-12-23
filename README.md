@@ -235,65 +235,86 @@ These parameters control the filtering of differential splicing events.
 ```
 * Example of summary HTML
 ![image](https://github.com/user-attachments/assets/fdfff5a3-b923-45d7-b5aa-4dfcd932c767)
-
   
 <br>
 
 ## Details of Outputs
+
+### 1. Effect_score.tsv
+
 *Example of the `Effect_score.tsv`*
-<img width="1040" height="62" alt="image" src="https://github.com/user-attachments/assets/22dcc503-fb7e-4f89-8bfa-0d543e949c63" />
 
-### Key Metrics
+<img width="1040" height="62" alt="Effect_score.tsv example" src="https://github.com/user-attachments/assets/22dcc503-fb7e-4f89-8bfa-0d543e949c63" />
 
-- **`LongID`**: DS event ID
-- **`Gene symbol`**: Gene symbol
-- **`Reference_transcript`**: Matched Transcript (==Ref_TX)
-- **`Simulated_event`**: Simulated event type (ES = Exon skipping, EI = Exon inclusion, SI = Skipped intron, RI = Retained intron, Can A3/5SS = canonical 3/5' splice site, Alt A3/5SS = alternative 3/5' splice site)
-- **`Frame_check`**: Frame check results between Ref TX and Sim TX: In-frame, Frameshift, No_Overlapping_CDS, and Loss
-- **`Effect_Score`**: A score to prioritize your DS events [0,2]
-- **`Domain_change_rate`**: Average rate of domain changes in Sim-TX compared to Ref-TX [0,1]
-- **`Probability_of_NMD`**: NMD **(-1)**, PTC removal **(1)**, No NMD related event **(0)**
-- **`Functional_class`**: It contains the following functional classes: GoD (Gain of Domain), LoD (Loss of Domain), NMD, CDS_alts, and UTR_alts
-  
-### Supplementary Metrics
-- `Delta_PSI`: PSI difference (group2 - group1) [-1,1]
-- `Transcript_usage`: Proportion of expression of reference transcript for each gene [0,1]
-- `ORF`: Used ORF (This file only contains pORF1 which has the highest coding potential)
-- `AUG (Ref-Sim)`: Start codon position on the Ref TX and Sim TX (Ref-Sim)
-- `Stop_codon (Ref-Sim)`: Stop codon position on the Ref TX and Sim TX (Ref-Sim)
-- `CDS_difference (nt)`: Coding sequence length difference (Ref TX - Sim TX)
-- `5'UTR_difference (nt)`: 5' UTR length difference (Ref TX - Sim TX)
-- `3'UTR_difference (nt)`: 3' UTR length difference (Ref TX - Sim TX)
-- `Domain_integrity`: (Sim_domain_length / Ref_domain_length) * 100 [0,inf]
-- `Length_of_simulated_tx_domain`: Total domain length of Sim TX
-- `Length_of_referece_tx_domain`: Total domain length of Ref TX
-- `rMATS_FDR(-log10)`: -Log10 scale FDR, it came from rMATS
+#### Key Metrics
+
+| Metric | Description |
+| --- | --- |
+| `LongID` | Unique identifier of the differential splicing (DS) event. |
+| `Gene symbol` | Gene symbol associated with the DS event. |
+| `Reference_transcript` | Matched reference transcript (Ref-TX). |
+| `Simulated_event` | Alternative splicing event type represented in the Sim-TX (e.g., ES: exon skipping; EI: exon inclusion; SI: skipped intron; RI: retained intron; Can A3/5SS: canonical 3'/5' splice site; Alt A3/5SS: alternative 3'/5' splice site). |
+| `Frame_check` | Reading-frame status of the Sim-TX relative to the Ref-TX: `In-frame`, `Frameshift`, `No_Overlapping_CDS`, or `Loss`. |
+| `Effect_Score` | Score used to prioritize DS events based on their predicted functional consequences [0, 2]. |
+| `Domain_change_rate` | Average rate of protein domain changes in the Sim-TX relative to the Ref-TX [0, 1]. |
+| `Probability_of_NMD` | Encoded NMD-related consequence: NMD-associated event (-1), PTC removal (1), or no NMD-related event (0). |
+| `Functional_class` | Functional consequence category: `GoD` (Gain of Domain), `LoD` (Loss of Domain), `NMD`, `CDS_alts`, or `UTR_alts`. |
+
+#### Supplementary Metrics
+
+| Metric | Description |
+| --- | --- |
+| `Delta_PSI` | Difference in PSI between the two comparison groups (Group 2 − Group 1) [-1, 1]. |
+| `Transcript_usage` | Proportion of gene expression attributed to the reference transcript [0, 1]. |
+| `ORF` | Open reading frame used for the analysis. This file includes only pORF1, which has the highest coding potential. |
+| `AUG (Ref-Sim)` | Start codon positions in the Ref-TX and Sim-TX, respectively. |
+| `Stop_codon (Ref-Sim)` | Stop codon positions in the Ref-TX and Sim-TX, respectively. |
+| `CDS_difference (nt)` | Difference in coding sequence length (Ref-TX − Sim-TX), in nucleotides. |
+| `5'UTR_difference (nt)` | Difference in 5' UTR length (Ref-TX − Sim-TX), in nucleotides. |
+| `3'UTR_difference (nt)` | Difference in 3' UTR length (Ref-TX − Sim-TX), in nucleotides. |
+| `Domain_integrity` | Relative domain length calculated as (Sim-TX domain length / Ref-TX domain length) × 100 [0, ∞). |
+| `Length_of_simulated_tx_domain` | Total domain length in the Sim-TX. |
+| `Length_of_reference_tx_domain` | Total domain length in the Ref-TX. |
+| `rMATS_FDR(-log10)` | Negative log10-transformed FDR value obtained from rMATS. |
 
 ---
+
+### 2. Domain_alt.tsv
+
 *Example of the `Domain_alt.tsv`*
-![image](https://github.com/user-attachments/assets/266bcdec-d4aa-4e5b-a0bb-3bf0db247a14)
 
-### Key Metrics
-- **`Pair_info`**: It contains, in order Long_ID, Ref-TX ID, and simulated event type
-- **`pORF`**: A priority of the used reading frame in simulation
-- **`altered_domain`**: A name of investigated domain
-- **`Domain_change_ratio`**: A difference of functional change ratio by simulated alternative splicing
-- **`Change direction`**: It indicates whether the altered domain is a gain (1) or a loss of domain (-1) in the Sim TX
+![Domain_alt.tsv example](https://github.com/user-attachments/assets/266bcdec-d4aa-4e5b-a0bb-3bf0db247a14)
 
+#### Key Metrics
+
+| Metric | Description |
+| --- | --- |
+| `Pair_info` | Contains the LongID, Ref-TX ID, and simulated event type, in that order. |
+| `pORF` | Priority of the open reading frame used in the simulation. |
+| `altered_domain` | Name of the protein domain affected by the alternative splicing event. |
+| `Domain_change_ratio` | Ratio representing the extent of functional domain alteration caused by alternative splicing. |
+| `Change direction` | Indicates the direction of domain alteration in the Sim-TX: gain (1) or loss (-1). |
 
 ---
+
+### 3. NMD.tsv
+
 *Example of the `NMD.tsv`*
+
 <img width="1061" height="177" alt="image" src="https://github.com/user-attachments/assets/c14ca640-4ba6-4feb-a5cd-bef2be03bde2" />
 
-### Key Metrics
-- **`LongID`**: Contains, in order Long_ID, Ref-TX ID, and simulated event type
-- **`AUG`**: A relative position of AUG on the given transcript (Ref or Sim)
-- **`pORF`**: A priority of the used reading frame in simulation
-- **`distance(last_exon_junction-stop)`**: Distance between last exon-exon junction and stop codon (calculated by last_exon_junction - stop)
-- **`total_domain_length`**: Total domain length of the given transcript (Ref of Sim)
-- **`key(Ref/Sim)`**: A type of transcript (Ref of Sim)
-- **`NMD_possibility`**: Indicates the possibility of NMD. In default mode, values are HIGH (55nt) or No. In advanced mode, values can be HIGH (55nt), INTERMEDIATE (Long-exon), INTERMEDIATE (Start-proximal), LOW (less 55nt), or No. Only events tagged as HIGH are considered NMD-associated events
-- **`contain_PTC`**: Indicates whether the given transcript contains PTC (Y) or not (N)
+#### Key Metrics
+
+| Metric | Description |
+| --- | --- |
+| `LongID` | Contains the LongID, Ref-TX ID, and simulated event type, in that order. |
+| `AUG` | Relative position of the start codon (AUG) in the corresponding transcript (Ref-TX or Sim-TX). |
+| `pORF` | Priority of the open reading frame used in the simulation. |
+| `distance(last_exon_junction-stop)` | Distance between the last exon–exon junction and the stop codon, calculated as the last exon junction position minus the stop codon position. |
+| `total_domain_length` | Total length of annotated protein domains in the corresponding transcript (Ref-TX or Sim-TX). |
+| `key(Ref/Sim)` | Indicates the transcript type: reference (Ref) or simulated (Sim). |
+| `NMD_possibility` | NMD classification based on the selected prediction mode. In default mode, values are `HIGH (55nt)` or `No`. In advanced mode, values include `HIGH (55nt)`, `INTERMEDIATE (Long-exon)`, `INTERMEDIATE (Start-proximal)`, `LOW (less than 55nt)`, or `No`. Only events classified as `HIGH` are considered NMD-associated. |
+| `contain_PTC` | Indicates whether the corresponding transcript contains a premature termination codon (PTC): `Y` (yes) or `N` (no). |
 
 <br>
 
