@@ -23,7 +23,7 @@
 ## Start with Apptainer
 SpliceDecoder SIF can be downloaded from https://github.com/hyeon9/SpliceDecoder/Release/
 
-      wget https://github.com/hyeon9/SpliceDecoder/releases/download/<tag>/<SIF_FILENAME>
+      wget https://github.com/hyeon9/SpliceDecoder/releases/download/untagged-101c0334b335241abac9/splicedecoder_env.sif
   
 ## Start with conda
 SpliceDecoder can be downloaded from https://github.com/hyeon9/SpliceDecoder/
