@@ -211,7 +211,7 @@ These parameters control the filtering of differential splicing events.
 
 <br>
 
-## Outputs
+# Outputs
 ```
 ├── table/
 │   ├── *_w_Pfam.txt: Assigned domain information of simulated transcripts (Sim-TXs)
@@ -319,7 +319,7 @@ These parameters control the filtering of differential splicing events.
 
 <br>
 
-## Visualize your alternative splicing simulation
+# Visualize your alternative splicing simulation
 * Based on your Main_table file, you can pick ceratin DS event to visualize it using this code
 
       conda activate spliceDecoder
@@ -348,7 +348,7 @@ These parameters control the filtering of differential splicing events.
 
 <br>
 
-## Create a 3D Protein structure based on simulated 
+# Create a 3D Protein structure based on simulated 
 * You can use `Make_aa_fa.py` to extract amino acid sequences from your interesting targets
 * This function requires the `Effect_score.tsv`, Toy data is not eligible for this function
 * You can find the `${input}` and `${Main}` in your `.config` file
