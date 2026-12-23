@@ -39,7 +39,7 @@ Install SpliceDecoder by using the install script
 # Running SpliceDecoder
 
 ## TEST Run with toy data
-You should make a toy configuration file through an interactive way [You can find more details here](#guide-for-making-config-file)
+You should make a toy configuration file through an interactive way [You can find more details here](#Configuration-File-Guide)
 
 **For Apptainer users:**
 
