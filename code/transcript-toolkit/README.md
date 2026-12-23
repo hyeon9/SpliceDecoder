@@ -27,16 +27,20 @@ You can get some helps using `bash Run_Toolkit.sh -h`
 
 # Outputs
 ## Outputs of Annotation
+```
 ├── result/
 │   └── GTF_annotation.txt: Integrated effect scores and associated features.
 └── SD.log: The log file
+```
 
 ## Outputs of Comparison
+```
 ├── result/
 │   ├── *Main_output.txt: Integrated functional annotation of DSEs.
 │   ├── *Domain_integrity_indi.txt: Details in protein domain alterations between Ref-TXs and Sim-TXs.
 │   ├── *NMD_check.txt: Transcript-level NMD-related annotations.
 └── SD.log: The log file
+```
 
 <br>
 
