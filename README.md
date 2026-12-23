@@ -1,129 +1,211 @@
 ## What is the SpliceDecoder?
 <img width="2436" height="1359" alt="image" src="https://github.com/user-attachments/assets/6d2ba86c-181c-41da-aa0f-a6205cf87509" />
 
-* Splice decoder provides functional annotation for your differential splicing events (DSEs)
-* The functional annotation contains NMD probability, alterations in functional domains (such as DNA binding, motif, regions, protein domain, and so on), CDS/UTR alterations, and effect score
-* The effect score can be used to prioritize and choose the most representative functional consequences of your DSEs
-* Currently, SpliceDecoder supports **hg38** and **mm10** genome
-
+- Provides functional annotation of differential splicing events (DSEs) by evaluating their potential consequences at the transcript and protein levels.
+- Identifies potential functional alterations, including nonsense-mediated decay (NMD), protein domain gain/loss, coding sequence (CDS) alterations, and untranslated region (UTR) alterations.
+- Calculates an effect score based on multiple biological features to prioritize DSEs according to their potential functional impact.
+- Supports human (hg38) and mouse (mm10) reference genomes.
+  
 ## Workflow overview
 <img width="1407" height="509" alt="image" src="https://github.com/user-attachments/assets/ef6b3535-982c-483c-b30f-d2f486092c4d" />
 
-
-1. Generate All Possible Splicing Cases (Processing input) : This step makes proper format of input data from the output of event-based splicing tools
-2. Map Splicing Cases (Mapping DSEs and ORFs): This step explores the given transcriptome (.GTF) to find Ref-TX (Reference transcript, it contains perfectly matched exon structure for the given DSE) and assign the best three open reading frames (ORFs)
-3. Simulate Splicing Events (Simulation): Based on the Ref-TXs and their ORFs, this step perform simulation of alternative splicing (e.g., if the Ref-TX has exon inclusion (EI) form, this step makes a simulated transcript (Sim-TX) with exon skipped (ES) form)
-4. Functional Annotation (Annotation): Based on the Uniprot DB, SpliceDecoder assigns known functional domains and estimates functional changes between Ref-TX and Sim-TX
-5. DSEs with Effect Score (Scoring): SpliceDecoder assigns an effect score to each DSE based on multiple biological factors, enabling prioritization of your DSEs
+| Step | Process | Main output |
+|---|---|---|
+| 1. Input Processing | Converts event-based splicing results into standardized splicing cases. | Standardized DSEs |
+| 2. Map Splicing Events |. Identifies reference transcripts (Ref-TXs) with matching exon structures and assigns candidate ORFs. | Ref-TXs and ORFs |
+| 3. Simulate Splicing Events | Generates alternative transcript models (Sim-TXs) representing the corresponding splicing changes. | Sim-TXs |
+| 4. Functional Annotation | Evaluates changes in coding sequences, protein domains, and NMD-related features between Ref-TXs and Sim-TXs. | Functional annotations |
+| 5. Calculate Effect Score | Integrates multiple biological features to prioritize DSEs according to their potential functional impact. | Effect scores |
 
 <br>
 
-## Quick start (conda is required)
-* SpliceDecoder can be downloaded from https://github.com/hyeon9/SpliceDecoder/
+# Installation
+## Start with Apptainer
+SpliceDecoder SIF can be downloaded from https://github.com/hyeon9/SpliceDecoder/Release/
+
+      wget https://github.com/hyeon9/SpliceDecoder/releases/download/<tag>/<SIF_FILENAME>
+  
+## Start with conda
+SpliceDecoder can be downloaded from https://github.com/hyeon9/SpliceDecoder/
 
       git clone https://github.com/hyeon9/SpliceDecoder.git
   
-* Install SpliceDecoder by using the install script
+Install SpliceDecoder by using the install script
   
       cd ./SpliceDecoder && bash install.sh
 
-* To perform a test run, you can use the provided toy_data
-* You can make a toy configuration file through an interactive way [You can find more details here](#guide-for-making-config-file)
 
-      cd code/
-      bash Make_config.sh toy
+# Running SpliceDecoder
 
-* If you successfully created `Your_toy.config`, you can run SpliceDecoder
-* The steps are intended to be executed in order, so it is recommended to use `all`
+## TEST Run with toy data
+You should make a toy configuration file through an interactive way [You can find more details here](#guide-for-making-config-file)
 
-      bash Main.sh all ${Your_toy.config}
+**For Apptainer users:**
 
-* If your test run with the toy data finishes successfully, [you will see the following output files](#outputs) (except for the Effect_score.tsv)
-* To run with your own data, create a configuration file using the `Make_config.sh` or modifying `example.config`
+    cd code/
+    apptainer exec ../splicedecoder_env.sif bash Make_config.sh toy
 
-      cd code/
-      bash Make_config.sh
-      bash Main.sh all ${Your.config}
+**For Conda users:**
 
-      OR
+    cd code/
+    bash Make_config.sh toy
 
-      vi example.config
-      mv example.config ${Your.config}
+Once the `Your_toy.config` is created successfully, you can perform the test run
 
-* Then, use this command to submit your job if you are using SLURM
-* You can specify #SBATCH options such as -c 10 AND --mem=40G 
+**For Apptainer users:**
 
-      sbatch Main.sh {Make_input | DS_mapping | ORF_mapping | Simulation | Scoring | all} ${Your.config}
+      apptainer exec splicedecoder_env.sif bash Run_SD.sh all ${Your_toy.config}
 
+**For Conda users:**
 
-* If needed, you can run a specific step by selecting one of the following: `Make_input`, `DS_mapping`, `ORF_mapping`, `Simulation` and `Scoring`
+      bash Run_SD.sh all ${Your_toy.config}
 
-      bash Main.sh {Make_input | DS_mapping | ORF_mapping | Simulation | Scoring} ${Your.config}
+Once the test run is completed successfully, [you will see the following output files](#outputs) (except for the Effect_score.tsv)
 
-* If you want to annotate a transcript-centric data [you can find more details here](./code/transcript-toolkit/README.md)
+## TEST Run with toy data
+**For Apptainer users:**
+
+    cd code/
+    apptainer exec ../splicedecoder_env.sif bash Make_config.sh
+    cd ..
+    apptainer exec splicedecoder_env.sif bash Run_SD.sh all ${Your.config}
+
+**For Conda users:**
+
+    cd code/
+    bash Make_config.sh
+    cd ..
+    bash Run_SD.sh all ${Your.config}
+
+You can get some helps using `bash Run_SD.sh -h`
+
+    Usage:
+        bash Run_SD.sh <job> <Your_config>
+    Example:
+        bash Run_SD.sh all config.txt
+
+| Job | Description |
+|---|---|
+| Make_input | Prepares standardized input files from differential splicing results. |
+| DS_mapping | Maps differential splicing events to reference transcripts. |
+| ORF_mapping | Identifies candidate ORFs for mapped transcripts. |
+| Simulation | Generates alternative transcript models. |
+| Scoring | Calculates effect scores for differential splicing events. |
+| all | Executes all pipeline steps sequentially. |
+  
+If you want to annotate your GTF file instead of rMATS or SUPPA2 outputs [you can find more details here](./code/transcript-toolkit/README.md)
 
 <br>
 
-## Guide for making config file
-* Make_config.sh will ask..
+# Configuration File Guide
 
-      ? Specify your config file name (e.g. HGjob)
-      > You just need to specify your config file
+SpliceDecoder requires a configuration file specifying input data, reference annotations, analysis parameters, and software dependencies.
+∂
+You can generate a configuration file interactively using `Make_config.sh` or manually modify an existing configuration file (e.g., `example.config`).
 
-      ? Enter the path of SpliceDecoder (e.g. /User/usr/Tool/SpliceDecoder-main/)
-      > You just need to specify the install path of SpliceDecoder
-  
-      ? Enter your working directory (e.g. /User/usr/Tool/SpliceDecoder-main/project1)
-      > You just need to specify your new working directory
-  
-      ? Enter your rMATS output path (e.g. /User/usr/Tool/SpliceDecoder-main/toy_data)
-      > You just need to specify the rMATS output path
+## 1. Configuration Parameters
 
-      ? Enter your target gene list (e.g. /User/usr/Tool/SpliceDecoder-main/target_genes.tsv)
-      > You just need to provide interesting gene list, or enter 'all' if you don’t have one
-      > SpliceDeocder will only consider there genes
+### 1.1. Basic Settings and Input Data
 
-      ? Enter your GTF file that you used in rMATS with its full path (e.g. /User/usr/Tool/SpliceDecoder-main/toy_data/toy.gtf or /User/usr/Tool/SpliceDecoder-main/toy_data/*.gtf)
-      > You just need to specify the full path + GTFfile
+| Variable | Description | Input / Allowed values |
+|---|---|---|
+| `Main` | Absolute path to the SpliceDecoder installation directory. | Directory path |
+| `code` | Path to the SpliceDecoder code directory. | Automatically assigned |
+| `input` | Working directory where intermediate and output files will be stored. | Directory path |
+| `Tool_name` | Splicing analysis tool used to generate differential splicing events. | `rmats` or `suppa2` |
+| `Splicing_event` | Directory containing the output files generated by the selected splicing tool. | Directory path |
+| `target_gene` | Target genes for functional analysis. Use `all` to analyze all genes or provide a gene list file. | `all` or file path |
 
-      ? Do you want to calculate the effect score? [yes/no]
-      > Simply type yes or no. If you type "yes", SpliceDecoder will ask TPM matrix or bamfile path to calculate the effect score
+### 1.2. Reference Annotations and Sequencing Information
 
-      ? Enter your TPM matrix with full path (e.g. /User/usr/Tool/SpliceDecoder-main/toy_data/tpm.tsv or N)
-      > Specify the full path to your TPM matrix, or enter 'N' if you don’t have one
-  
-      ? Enter your bamlist which should contains bamfile with their full path in each line (e.g. /User/usr/Tool/SpliceDecoder-main/toy_data/bam_list.txt or N)
-      > If you don’t have a TPM matrix, specify the full path to your BAM list file, or enter 'N'
-  
-      ? Enter a species of your data (e.g. human or mouse)
-      > You just need to specify the species of your data
+| Variable | Description | Input / Allowed values |
+|---|---|---|
+| `Your_GTF` | GTF annotation file used for transcript and genomic coordinate information. | GTF file path |
+| `species` | Species of the input data. | `human` or `mouse` |
+| `seq_type` | Sequencing type used to generate the GTF annotation. | `SR` or `LR` |
 
-      ? Enter a type of GTF (e.g., SR (GENCODE GTF) or LR (Custom GTF) )
-      > You just need to specify the type of your GTF
+### 1.3. Differential Splicing Analysis
 
-      ? Specify a NMD definition method (e.g., default (55rule) or advanced) )
-      > You just need to select one either 'default' or 'advanced'
-  
-      ? Enter a FDR cut off for your rMATS (float [0-1], default 0.05)
-      > Specify rMATS FDR cut off
-  
-      ? Enter a |dPSI| cut off for your rMATS (float [0-1], default 0.1)
-      > Specify rMATS FDR cut off
-  
-      ? Enter a number of cpu in spliceDecoder job (int [0-?])
-      > Specify a number of cpu will be used in your job
+| Variable | Description | Input / Allowed values |
+|---|---|---|
+| `get_score` | Whether to calculate the effect score for each DSE. | `yes` or `no` |
+| `FDR` | Maximum adjusted P-value for filtering differential splicing events. | Float between 0 and 1 (default: `0.05`) |
+| `PSI` | Minimum absolute ΔPSI threshold for filtering differential splicing events. | Float between 0 and 1 (default: `0.1`) |
+| `nmd_met` | NMD classification criterion. | `default` or `sensitive` |
 
-* You can reuse a pre-existing config file by copying it:
+### 1.4. Expression Data and TPM Calculation
 
-      cp ${existing_config} project2.config
+| Variable | Description | Input / Allowed values |
+|---|---|---|
+| `Your_TPM` | TPM expression matrix. Set to `N` to calculate TPM using StringTie. | File path or `N` |
+| `bam_list` | Text file containing the full paths to BAM files, one per line. | File path or `N` |
+| `tpm` | Specifies the source of TPM information. | `N`, `Y`, or `Y_own` |
 
-* Then, update the following fields in the new config: `input`, `Your_GTF`, and `Your_rMATS`
+### 1.5. Software Dependencies
 
-      
-  
+| Variable | Description | Input / Allowed values |
+|---|---|---|
+| `conda` | Path to the Conda environment containing third-party software dependencies. | Directory path |
+| `cpatdb` | Path to the directory containing CPAT reference data. | Automatically assigned |
+| `cpat` | Path to the CPAT executable. | Automatically assigned |
+| `bedtools` | Path to the bedtools executable. | Automatically assigned |
+
+### 1.6. Computational Resources
+
+| Variable | Description | Input / Allowed values |
+|---|---|---|
+| `njobs` | Number of CPUs used for parallel processing. | Integer (default: `5`) |
+
+---
+
+## 2. Detailed Configuration Guide
+
+### 2.1. Effect Score Calculation (`get_score`)
+
+The effect score is calculated using transcript expression information.
+
+- `get_score = yes`: Calculate effect scores using TPM information.
+- `get_score = no`: Skip effect score calculation.
+
+When `get_score = yes`, specify the TPM source using `Your_TPM`.
+
+| `Your_TPM` | Description | Automatically assigned `tpm` |
+|---|---|---|
+| `N` | Calculate TPM using StringTie. | `Y` |
+| File path | Use a precomputed TPM expression matrix. | `Y_own` |
+
+If TPM is calculated using StringTie, provide a BAM list through `bam_list` when available.
+
+If effect score calculation is disabled (`get_score = no`), TPM calculation is not performed and `tpm` is set to `N`.
+
+### 2.2. NMD Classification (`nmd_met`)
+
+SpliceDecoder provides two criteria for NMD classification.
+
+| Setting | Description |
+|---|---|
+| `default` | Applies the conventional 50–55 nt NMD rule. |
+| `sensitive` | Applies additional criteria to identify potential NMD-escaping transcripts, including start-proximal and long-exon PTCs. |
+
+### 2.3. Differential Splicing Event Filtering (`FDR` and `PSI`)
+
+These parameters control the filtering of differential splicing events.
+
+| Parameter | Description | Default |
+|---|---|---|
+| `FDR` | Maximum adjusted P-value. | `0.05` |
+| `PSI` | Minimum absolute ΔPSI. | `0.1` |
+
+**Note:** These thresholds are used for rMATS-based input filtering. For SUPPA2 input, the corresponding differential splicing statistics are retrieved from SUPPA2 output files.
+
+### 2.4. Species and GTF Annotation (`species` and `seq_type`)
+
+| Parameter | Allowed values | Description |
+|---|---|---|
+| `species` | `human`, `mouse` | Species of the input data. |
+| `seq_type` | `SR`, `LR` | Short-read or long-read sequencing, respectively. |
 
 <br>
-
 
 ## Outputs
 ```
@@ -131,10 +213,10 @@
 │   ├── *_w_Pfam.txt: Assigned domain information of simulated transcripts (Sim-TXs)
 │   └── *_wo_Pfam.txt: Assigned domain information of reference transcripts (Ref-TXs)
 ├── result/
-│   ├── *Main_table.tsv: description
-│   ├── *Domain_alt.tsv: description
-│   ├── *NMD.tsv: description
-│   └── Effect_score.tsv: description
+│   ├── *Main_table.tsv: Integrated functional annotation of DSEs.
+│   ├── *Domain_alt.tsv: Details in protein domain alterations between Ref-TXs and Sim-TXs.
+│   ├── *NMD.tsv: Transcript-level NMD-related annotations.
+│   └── Effect_score.tsv: Integrated effect scores and associated features.
 ├── figure/
 │   ├── mapping_rate.pdf: Mapping rates for each splicing type
 │   ├── mat_tx_numbers.pdf: Distribution of Ref-TX for each splicing type
@@ -142,7 +224,7 @@
 │   ├── merged_stacked_plot.pdf: description
 │   ├── Summary.html: HTML file to make summary pages (pdf_1_page_1.png, pdf_2_page_2.png, pdf_3_page_3.png, and pdf_4_page_4.png)
 │   └── consequence: Output directory of visualization script
-├── AF2/: Contains AlphaFold2 input (amino acid FASTA)
+├── AF2/: Contains AlphaFold2 input (amino acid FASTA will be saved)
 ├── temp/: Contains all intermediate files
 ├── post_input/: Contains files used in downstream analyiss e.g., visualization and 3D structure generation
 ├── mapping.stats: Mappeing rates for each splicing type
@@ -163,7 +245,8 @@
 - **`LongID`**: DS event ID
 - **`Gene symbol`**: Gene symbol
 - **`Reference_transcript`**: Matched Transcript (==Ref_TX)
-- **`Simulated_event`**: Simulated event (ES = Exon skipping, EI = Exon inclusion, SI = Skipped intron, RI = Retained intron, Can A3/5SS = canonical 3/5' splice site, Alt A3/5SS = alternative 3/5' splice site)
+- **`Simulated_event`**: Simulated event type (ES = Exon skipping, EI = Exon inclusion, SI = Skipped intron, RI = Retained intron, Can A3/5SS = canonical 3/5' splice site, Alt A3/5SS = alternative 3/5' splice site)
+- **`Frame_check`**: Frame check results between Ref TX and Sim TX: In-frame, Frameshift, No_Overlapping_CDS, and Loss
 - **`Effect_Score`**: A score to prioritize your DS events [0,2]
 - **`Domain_change_rate`**: Average rate of domain changes in Sim-TX compared to Ref-TX [0,1]
 - **`Probability_of_NMD`**: NMD **(-1)**, PTC removal **(1)**, No NMD related event **(0)**
@@ -175,9 +258,9 @@
 - `ORF`: Used ORF (This file only contains pORF1 which has the highest coding potential)
 - `AUG (Ref-Sim)`: Start codon position on the Ref TX and Sim TX (Ref-Sim)
 - `Stop_codon (Ref-Sim)`: Stop codon position on the Ref TX and Sim TX (Ref-Sim)
-- `Nucleotide_difference`: Coding sequence length difference (Ref TX - Sim TX)
-- `5'UTR_difference`: 5' UTR length difference (Ref TX - Sim TX)
-- `3'UTR_difference`: 3' UTR length difference (Ref TX - Sim TX)
+- `CDS_difference (nt)`: Coding sequence length difference (Ref TX - Sim TX)
+- `5'UTR_difference (nt)`: 5' UTR length difference (Ref TX - Sim TX)
+- `3'UTR_difference (nt)`: 3' UTR length difference (Ref TX - Sim TX)
 - `Domain_integrity`: (Sim_domain_length / Ref_domain_length) * 100 [0,inf]
 - `Length_of_simulated_tx_domain`: Total domain length of Sim TX
 - `Length_of_referece_tx_domain`: Total domain length of Ref TX
@@ -188,11 +271,11 @@
 ![image](https://github.com/user-attachments/assets/266bcdec-d4aa-4e5b-a0bb-3bf0db247a14)
 
 ### Key Metrics
-- **`DS-TX pair ID`**: It contains, in order Long_ID, Ref-TX ID, and simulated event type
-- **`ORF priority`**: A priority of the used reading frame in simulation
-- **`Domain information`**: A name of altered domain by the simulated alternative splicing event
-- **`Functional_change_ratio (∆L)`**: A difference of functional change ratio for simulated alternative splicing
-- **`Change direction`**: It indicates whether the altered domain is a gain (1) or a loss of domain (-1)
+- **`Pair_info`**: It contains, in order Long_ID, Ref-TX ID, and simulated event type
+- **`pORF`**: A priority of the used reading frame in simulation
+- **`altered_domain`**: A name of investigated domain
+- **`Domain_change_ratio`**: A difference of functional change ratio by simulated alternative splicing
+- **`Change direction`**: It indicates whether the altered domain is a gain (1) or a loss of domain (-1) in the Sim TX
 
 
 ---
@@ -212,11 +295,11 @@
 <br>
 
 ## Visualize your alternative splicing simulation
-* Based on your Main_table file, you can pcik ceratin DS event to visualize it using this code
+* Based on your Main_table file, you can pick ceratin DS event to visualize it using this code
 
       conda activate spliceDecoder
       python code/02-3_v3_Draw_consequence.py \
-             --input ${working directory} \
+             --input ${input} \
              --splicing_event RI \
              --gene MYLK2 \
              --sim_splicing_event RI \
@@ -226,18 +309,15 @@
 
 
 * If you want to `remove some information` in figure space, using `ri` option (all categories should be separated by space)
-
       
       python code/02-3_v3_Draw_consequence.py \
-             --input ${working directory} \
+             --input ${input} \
              --splicing_event A3SS \
              --gene MYLK2 \
              --sim_splicing_event Can_A3SS \
              --transcript ENSMUST00000195957.4 \
              -ri proteome chain
 ![image](https://github.com/user-attachments/assets/3306e051-8fa7-47c3-ab25-13c6df061da1)
-
-
 
 * All figures will be saved at `${input}/figure/consequence/`
 
@@ -255,6 +335,7 @@
              -t ENST00000438015.6 \
              -e ES \
              -d ${Main}
+      python code/Make_aa_fa.py -h # You can get more details
 
 * You can copy and paste the amino acid sequences to the Alphafold server (https://alphafoldserver.com) as input
 
