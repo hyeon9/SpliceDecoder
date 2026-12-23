@@ -104,7 +104,7 @@ If you want to annotate your GTF file instead of rMATS or SUPPA2 outputs [you ca
 # Configuration File Guide
 
 SpliceDecoder requires a configuration file specifying input data, reference annotations, analysis parameters, and software dependencies.
-∂
+
 You can generate a configuration file interactively using `Make_config.sh` or manually modify an existing configuration file (e.g., `example.config`).
 
 ## Configuration Parameters
